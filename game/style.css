@@ -1,0 +1,10 @@
+/* Embervale shell: the whole game is one responsive canvas, no external assets. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#17351f;
+  font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;touch-action:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;
+  background:radial-gradient(120% 120% at 50% 30%,#2c5a35 0%,#17351f 55%,#0c2113 100%)}
+#game{display:block;width:100vw;height:100vh;cursor:pointer;
+  box-shadow:0 0 90px rgba(0,0,0,.55)}
+noscript{position:absolute;color:#ffe9b8;font-size:20px}

@@ -1,15 +1,22 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Embervale — The Lantern Road: a hand-built open-world exploration game for the browser.
+// You are the Lantern Keeper, walking a dusk-lit valley of pine ridges, a river ford, a mill,
+// a market village, standing stones and a lighthouse tower, relighting 12 way-lanterns scattered
+// across the map before night swallows the road. The world lives in game/ as plain static files
+// (game/index.html plus its ES modules, no library, no network request, works offline): a large
+// canvas-rendered terrain with a day-cycle sky, drifting fireflies, minimap with quest markers,
+// a HUD tracking lanterns / embers / stamina, NPC villagers, collectible ember shards, and
+// title, pause and victory screens. Keyboard (WASD/arrows, Shift to sprint, E to interact)
+// and on-screen touch controls are both supported; ?seed=<n> reshuffles shard placement and
+// ?shot=<name> stages the scenes used for the entry screenshots.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// This file is the entrypoint that hands the game in: it copies game/ and screenshots/ from
+// beside itself into the output directory and writes dossier.json there — the summary the judge
+// reads — using the vendored make.fun library in vendor/. screenshots/ holds four 1280x800 PNGs
+// (01-valley-overlook is the cover: the lantern road at golden hour; then the village market,
+// the river ford at dusk, and the lighthouse finale).
+//
+// Play it locally:  node serve.ts   then open http://localhost:8080
+// Build the dossier outside the grader's container (MAKEFUN_OUTPUT_DIR stands in for /output):
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -18,6 +25,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+const GAME_TITLE = 'Embervale — The Lantern Road';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -38,6 +47,10 @@ const caps: DossierCaps = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+const screenshotCount = existsSync(join(here, 'screenshots'))
+  ? readdirSync(join(here, 'screenshots')).filter((name) => !name.startsWith('.')).length
+  : 0;
+console.log(`${GAME_TITLE}: handing in game/ with ${screenshotCount} screenshot(s), writing dossier.json to ${out}`);
 try {
   writeFileSync(
     join(out, 'dossier.json'),
@@ -47,7 +60,7 @@ try {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
-  console.error(refusalReport(out, 'game', caps, err));
+  console.error(`${GAME_TITLE} — ${refusalReport(out, 'game', caps, err)}`);
   process.exitCode = 1;
 }
 
